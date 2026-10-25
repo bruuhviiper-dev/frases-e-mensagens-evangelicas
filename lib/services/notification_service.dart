@@ -62,7 +62,7 @@ class NotificationService {
     await _plugin.zonedSchedule(
       _dailyId,
       'Frases Evangélicas ✝️',
-      'Toque para ver a mensagem de hoje ✝️',
+      'Veja a sua frase de hoje — toque aqui 🙏',
       _nextInstance(hour, minute),
       const NotificationDetails(
         android: AndroidNotificationDetails(

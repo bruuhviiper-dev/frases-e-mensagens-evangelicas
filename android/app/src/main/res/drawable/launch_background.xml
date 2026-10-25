@@ -1,15 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Splash NATIVA: gradiente dourado-celestial + icone centralizado. -->
+<!-- Splash NATIVA: azul-marinho da marca + logo centralizada (mesma do ícone). -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
-            <gradient
-                android:type="linear"
-                android:angle="315"
-                android:startColor="#FF8E54E9"
-                android:endColor="#FF5B4FE9" />
+            <solid android:color="#001A44" />
         </shape>
     </item>
-    <item android:drawable="@drawable/ic_launcher_foreground"
-          android:gravity="center" />
+    <item android:gravity="center">
+        <bitmap
+            android:src="@drawable/splash_logo"
+            android:gravity="center" />
+    </item>
 </layer-list>

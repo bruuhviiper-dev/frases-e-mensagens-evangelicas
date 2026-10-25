@@ -103,11 +103,21 @@ class _RootGateState extends State<_RootGate> {
   @override
   void initState() {
     super.initState();
+    // Splash mais limpa: esconde a barra de status (topo) durante a abertura.
+    // Mantém a barra de navegação (rodapé). Restaurado ao abrir o app.
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual,
+        overlays: [SystemUiOverlay.bottom]);
+    // Conta os 2s a partir do PRIMEIRO FRAME (não do initState). Em aparelhos
+    // lentos garante que a splash (logo + spinner) SEMPRE apareça o tempo mínimo.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) setState(() => _buildHome = true);
-    });
-    Future.delayed(const Duration(milliseconds: 2000), () {
-      if (mounted) setState(() => _ready = true);
+      if (!mounted) return;
+      setState(() => _buildHome = true);
+      Future.delayed(const Duration(milliseconds: 2000), () {
+        if (!mounted) return;
+        // Volta ao edge-to-edge (barra de status reaparece) para o app.
+        SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+        setState(() => _ready = true);
+      });
     });
   }
 

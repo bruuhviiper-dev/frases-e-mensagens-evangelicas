@@ -31,11 +31,14 @@ class StoreProducts {
   StoreProducts._();
 
   static const removeAds = StoreProduct(
-    id: 'remove_ads',
+    id: 'no_ads',
     kind: ProductKind.removeAds,
     title: 'Remover anúncios',
-    description: 'Use o app sem interrupções. Pagamento único.',
-    fallbackPrice: 'R\$ 8,90',
+    description: 'Use o app sem nenhum anúncio, para sempre. '
+        'Pagamento único — todo o resto já é grátis!',
+    // Vazio de propósito: o preço REAL vem localizado da Play Store (moeda certa
+    // por país). NUNCA chumbar moeda (ex.: R$) aqui.
+    fallbackPrice: '',
     emoji: '🚫',
   );
 

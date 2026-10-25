@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-/// Splash da marca (Frases Evangélicas). Fundo dourado-celestial em
-/// gradiente com a assinatura da Phantom Tecnologia. É
-/// desenhada por cima do app e esmaece (sem "piscar"), ver _RootGate no main.
+/// Splash da marca (Frases e Mensagens Evangélicas): a LOGO do app (a mesma do
+/// ícone instalado e da loja) sobre o azul-marinho da marca, com um spinner
+/// dourado. É desenhada por cima do app e esmaece (sem "piscar"), ver _RootGate.
 class SplashScreen extends StatelessWidget {
   const SplashScreen({super.key});
+
+  // Azul-marinho da logo (combina com o ícone) + dourado da cruz.
+  static const _c1 = Color(0xFF0A1E4A);
+  static const _c2 = Color(0xFF020B22);
+  static const _gold = Color(0xFFFEDC7A);
 
   @override
   Widget build(BuildContext context) {
@@ -13,22 +18,23 @@ class SplashScreen extends StatelessWidget {
       body: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xFF4776E6), Color(0xFF8E54E9)],
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [_c1, _c2],
           ),
         ),
         child: Stack(
           children: [
+            // Brilho celestial suave atrás da logo.
             Center(
               child: Container(
-                width: 280,
-                height: 280,
+                width: 320,
+                height: 320,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   gradient: RadialGradient(
                     colors: [
-                      Colors.white.withValues(alpha: 0.28),
+                      _gold.withValues(alpha: 0.18),
                       Colors.transparent,
                     ],
                   ),
@@ -39,24 +45,36 @@ class SplashScreen extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text('✝️', style: TextStyle(fontSize: 96)),
-                  const SizedBox(height: 22),
-                  Text(
-                    'Frases Evangélicas',
-                    style: GoogleFonts.poppins(
-                      fontSize: 26,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
-                      letterSpacing: 0.2,
+                  // LOGO real do app (mesma do ícone/loja).
+                  Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(34),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.35),
+                          blurRadius: 36,
+                          offset: const Offset(0, 16),
+                        ),
+                      ],
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(34),
+                      child: Image.asset(
+                        'assets/icon/icon.png',
+                        width: 150,
+                        height: 150,
+                        fit: BoxFit.cover,
+                      ),
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'inspiração pra cada dia ✨',
-                    style: GoogleFonts.poppins(
-                      fontSize: 13,
-                      color: const Color(0xFFFFF6DA),
-                      fontWeight: FontWeight.w500,
+                  const SizedBox(height: 36),
+                  // Spinner dourado.
+                  const SizedBox(
+                    width: 34,
+                    height: 34,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 3.4,
+                      valueColor: AlwaysStoppedAnimation<Color>(_gold),
                     ),
                   ),
                 ],
@@ -65,8 +83,6 @@ class SplashScreen extends StatelessWidget {
             Align(
               alignment: Alignment.bottomCenter,
               child: Padding(
-                // Respeita a barra de navegação do sistema (edge-to-edge):
-                // soma o inset inferior pra o texto não encostar no rodapé.
                 padding: EdgeInsets.only(
                     bottom: 28 + MediaQuery.of(context).viewPadding.bottom),
                 child: Text(

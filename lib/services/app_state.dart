@@ -25,7 +25,7 @@ class AppState extends ChangeNotifier {
   static const _kTempPro = 'temp_pro_until';
   static const _kRecipient = 'recipient_name';
 
-  static const String pRemoveAds = 'remove_ads';
+  static const String pRemoveAds = 'no_ads';
   static const String pWatermark = 'remove_watermark';
   static const String pBundle = 'premium_bundle';
   static const String pPack = 'pack_oracoes';

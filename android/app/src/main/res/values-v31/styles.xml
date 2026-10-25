@@ -4,9 +4,11 @@
          (nao aceita o gradiente do launch_background). Mostra o icone sobre o
          dourado da marca desde t=0. -->
     <style name="LaunchTheme" parent="@android:style/Theme.Light.NoTitleBar">
-        <item name="android:windowSplashScreenBackground">#FF5B4FE9</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="android:windowSplashScreenBackground">#FF001A44</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_logo</item>
         <item name="android:windowBackground">@drawable/launch_background</item>
+        <!-- Splash mais limpa: esconde a barra de status na abertura nativa. -->
+        <item name="android:windowFullscreen">true</item>
     </style>
     <style name="NormalTheme" parent="@android:style/Theme.Light.NoTitleBar">
         <item name="android:windowBackground">?android:colorBackground</item>
