@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/theme/app_theme.dart';
+import 'shared/widgets/app_bottom_nav.dart';
 import 'screens/create_screen.dart';
 import 'screens/favorites_screen.dart';
 import 'screens/home_screen.dart';
@@ -167,31 +168,14 @@ class _HomeShellState extends State<HomeShell> {
           const BannerPlaceholder(),
         ],
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: (i) { setState(() => _index = i); if (!context.read<AppState>().adsRemoved) AdsService.instance.registerActionAndMaybeShow(); },
-        destinations: const [
-          NavigationDestination(
-              icon: Icon(Icons.home_outlined),
-              selectedIcon: Icon(Icons.home_rounded),
-              label: 'Início'),
-          NavigationDestination(
-              icon: Icon(Icons.photo_library_outlined),
-              selectedIcon: Icon(Icons.photo_library_rounded),
-              label: 'Imagens'),
-          NavigationDestination(
-              icon: Icon(Icons.add_circle_outline_rounded),
-              selectedIcon: Icon(Icons.add_circle_rounded),
-              label: 'Criar'),
-          NavigationDestination(
-              icon: Icon(Icons.favorite_border_rounded),
-              selectedIcon: Icon(Icons.favorite_rounded),
-              label: 'Favoritos'),
-          NavigationDestination(
-              icon: Icon(Icons.more_horiz_rounded),
-              selectedIcon: Icon(Icons.more_horiz_rounded),
-              label: 'Mais'),
-        ],
+      bottomNavigationBar: AppBottomNav(
+        currentIndex: _index,
+        onTap: (i) {
+          setState(() => _index = i);
+          if (!context.read<AppState>().adsRemoved) {
+            AdsService.instance.registerActionAndMaybeShow();
+          }
+        },
       ),
     );
   }

@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
+import '../core/theme/app_spacing.dart';
+import '../core/theme/app_text_styles.dart';
 import '../data/app_info.dart';
-import '../data/app_theme.dart';
 import '../data/greeting_generator.dart';
-import '../data/models.dart';
 import '../data/verses.dart';
 import '../services/app_state.dart';
+import '../shared/widgets/app_top_bar.dart';
+import '../shared/widgets/category_grid.dart';
+import '../shared/widgets/section_header.dart';
+import '../shared/widgets/verse_card.dart';
 import '../widgets/share_helper.dart';
 import 'category_screen.dart';
 import 'messages_screen.dart';
@@ -20,258 +23,73 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = context.watch<AppState>();
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('✝️  Frases Evangélicas'),
-        actions: [
-          IconButton(
-            tooltip: 'Lembrete diário',
-            icon: Icon(state.reminderOn
-                ? Icons.notifications_active_rounded
-                : Icons.notifications_none_rounded),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const SettingsScreen()),
-            ),
-          ),
-          if (!state.adsRemoved)
-            IconButton(
-              tooltip: 'Remover anúncios',
-              icon: const Icon(Icons.block_rounded),
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const StoreScreen()),
-              ),
-            ),
-          IconButton(
-            tooltip: 'Tema',
-            icon: Icon(state.isDark
-                ? Icons.light_mode_rounded
-                : Icons.dark_mode_rounded),
-            onPressed: () => context.read<AppState>().toggleTheme(),
-          ),
-        ],
-      ),
-      body: ListView(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
-            child: _MessageOfDay(),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 14, 20, 8),
-            child:
-                Text('Categorias', style: Theme.of(context).textTheme.titleLarge),
-          ),
-          GridView.count(
-            crossAxisCount: 2,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-            mainAxisSpacing: 16,
-            crossAxisSpacing: 16,
-            childAspectRatio: 1.05,
-            children: [
-              for (final c in VerseData.categories)
-                _CategoryTile(
-                    category: c, locked: state.isCategoryLocked(c.premium)),
-            ],
-          ),
-          const Padding(
-            padding: EdgeInsets.fromLTRB(16, 0, 16, 20),
-            child: Center(
-              child: Text('By: ${AppInfo.developer}',
-                  style: TextStyle(
-                      fontSize: 12,
-                      color: Colors.grey,
-                      fontWeight: FontWeight.w600)),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _MessageOfDay extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final state = context.watch<AppState>();
-    final grad = state.palette.gradient;
     final text = state.personalize(GreetingGenerator.ofNow());
     final share = '$text\n\n✝️ ${AppInfo.appName}\n${AppInfo.shareFooter}';
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(22, 18, 12, 6),
-      decoration: BoxDecoration(
-        gradient: AppTheme.gradient(grad),
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-              color: grad.last.withValues(alpha: 0.35),
-              blurRadius: 20,
-              offset: const Offset(0, 10)),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Icon(Icons.auto_awesome_rounded,
-                  color: Colors.white, size: 16),
-              const SizedBox(width: 6),
-              const Text('FRASE DO DIA',
-                  style: TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 1.4,
-                      fontSize: 12)),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Text(text,
-              style: GoogleFonts.lora(
-                  color: Colors.white,
-                  fontSize: 19,
-                  height: 1.5,
-                  fontWeight: FontWeight.w500)),
-          Row(
-            children: [
-              TextButton.icon(
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const MessagesScreen()),
-                ),
-                style: TextButton.styleFrom(foregroundColor: Colors.white),
-                icon: const Icon(Icons.forum_rounded, size: 18),
-                label: const Text('Ver mais'),
-              ),
-              const Spacer(),
-              IconButton(
-                icon: const Icon(Icons.copy_rounded, color: Colors.white),
-                onPressed: () async {
-                  await ShareHelper.copy(share);
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Copiado!')),
-                    );
-                  }
-                },
-              ),
-              IconButton(
-                icon: const Icon(Icons.share_rounded, color: Colors.white),
-                onPressed: () => ShareHelper.share(share),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
 
-class _CategoryTile extends StatelessWidget {
-  const _CategoryTile({required this.category, this.locked = false});
-  final VerseCategory category;
-  final bool locked;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(22),
-        boxShadow: [
-          BoxShadow(
-            color: category.gradient.last.withValues(alpha: 0.38),
-            blurRadius: 14,
-            offset: const Offset(0, 7),
-          ),
-        ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(22),
-        clipBehavior: Clip.antiAlias,
-        child: Ink(
-          decoration: BoxDecoration(
-            gradient: AppTheme.gradient(category.gradient),
-            borderRadius: BorderRadius.circular(22),
-          ),
-          child: InkWell(
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => locked
-                    ? const StoreScreen()
-                    : CategoryScreen(category: category),
+    return Scaffold(
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            AppTopBar(
+              isDark: state.isDark,
+              showRemoveAds: !state.adsRemoved,
+              onRemoveAds: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const StoreScreen()),
               ),
+              onNotifications: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const SettingsScreen()),
+              ),
+              onToggleTheme: () => context.read<AppState>().toggleTheme(),
             ),
-            child: Stack(
-              children: [
-                Positioned(
-                  right: -12,
-                  bottom: -14,
-                  child: Text(
-                    category.emoji,
-                    style: TextStyle(
-                      fontSize: 92,
-                      color: Colors.white.withValues(alpha: 0.12),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.screenPadding, 4, AppSpacing.screenPadding, 24),
+                children: [
+                  VerseCard(
+                    text: text,
+                    onVerMais: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const MessagesScreen()),
+                    ),
+                    onCopy: () async {
+                      await ShareHelper.copy(share);
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Frase copiada!')),
+                        );
+                      }
+                    },
+                    onShare: () => ShareHelper.share(share),
+                  ),
+                  const SizedBox(height: AppSpacing.x6),
+                  const SectionHeader(title: 'Categorias'),
+                  const SizedBox(height: AppSpacing.x3),
+                  CategoryGrid(
+                    categories: VerseData.categories,
+                    onTap: (c, i) {
+                      final locked = state.isCategoryLocked(c.premium);
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => locked
+                              ? const StoreScreen()
+                              : CategoryScreen(category: c),
+                        ),
+                      );
+                    },
+                  ),
+                  const SizedBox(height: AppSpacing.x6),
+                  Center(
+                    child: Text(
+                      'por ${AppInfo.developer}',
+                      style: AppTextStyles.caption
+                          .copyWith(color: Theme.of(context).hintColor),
                     ),
                   ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.20),
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                            child: Text(category.emoji,
-                                style: const TextStyle(fontSize: 24)),
-                          ),
-                          const Spacer(),
-                          if (locked)
-                            const Icon(Icons.lock_rounded,
-                                color: Colors.white, size: 20)
-                          else
-                            Icon(Icons.arrow_forward_rounded,
-                                color: Colors.white.withValues(alpha: 0.85),
-                                size: 20),
-                        ],
-                      ),
-                      const Spacer(),
-                      Text(category.name,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 16,
-                              height: 1.15,
-                              fontWeight: FontWeight.w800,
-                              shadows: [
-                                Shadow(
-                                    color: Colors.black26,
-                                    blurRadius: 4,
-                                    offset: Offset(0, 1)),
-                              ])),
-                      const SizedBox(height: 3),
-                      Text(
-                          locked
-                              ? 'Exclusivo'
-                              : '${category.verses.length} frases',
-                          style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.9),
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600)),
-                    ],
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );
