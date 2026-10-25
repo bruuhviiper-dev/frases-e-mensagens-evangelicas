@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
-import '../data/app_theme.dart';
+import '../core/theme/app_colors.dart';
+import '../core/theme/app_gradients.dart';
+import '../core/theme/app_spacing.dart';
+import '../core/theme/app_text_styles.dart';
 import '../services/app_state.dart';
 import '../services/purchase_service.dart';
 import '../services/store_products.dart';
@@ -28,66 +32,66 @@ class StoreScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = context.watch<AppState>();
+    final removed = state.adsRemoved;
     final price = PurchaseService.instance.priceOf(StoreProducts.removeAds.id);
+
     return Scaffold(
       appBar: AppBar(title: const Text('Remover anúncios')),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
+        padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding, 20,
+            AppSpacing.screenPadding, 28),
         children: [
+          // Hero
           Container(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.all(AppSpacing.x6),
             decoration: BoxDecoration(
-              gradient: AppTheme.gradient(state.adsRemoved
-                  ? const [Color(0xFF11998E), Color(0xFF38EF7D)]
-                  : state.palette.gradient),
-              borderRadius: BorderRadius.circular(26),
-              boxShadow: [
-                BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.12),
-                    blurRadius: 20,
-                    offset: const Offset(0, 10)),
-              ],
+              gradient: AppGradients.of(
+                  removed ? AppGradients.esperanca : AppGradients.verseOfDay),
+              borderRadius: BorderRadius.circular(AppRadii.verseCard),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(state.adsRemoved ? '✅' : '🚫',
-                    style: const TextStyle(fontSize: 40)),
-                const SizedBox(height: 12),
+                Container(
+                  width: 52,
+                  height: 52,
+                  decoration: BoxDecoration(
+                    color: AppColors.onGradientSurface,
+                    borderRadius: BorderRadius.circular(AppRadii.iconChip),
+                  ),
+                  child: Icon(removed ? LucideIcons.check : LucideIcons.ban,
+                      color: Colors.white, size: 26),
+                ),
+                const SizedBox(height: 14),
                 Text(
-                    state.adsRemoved
+                    removed
                         ? 'Você já removeu os anúncios!'
                         : 'Use o app sem anúncios',
-                    style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 22,
-                        fontWeight: FontWeight.w800)),
+                    style: AppTextStyles.verseHighlight
+                        .copyWith(color: Colors.white, fontSize: 24)),
                 const SizedBox(height: 8),
                 Text(
-                    state.adsRemoved
+                    removed
                         ? 'Que Deus te abençoe pelo apoio 🙏 Aproveite tudo sem interrupções.'
                         : 'Pagamento único, para sempre. Sem assinaturas.',
-                    style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 14,
-                        height: 1.4,
-                        fontWeight: FontWeight.w600)),
-                if (!state.adsRemoved) ...[
+                    style: AppTextStyles.body
+                        .copyWith(color: Colors.white.withValues(alpha: 0.9))),
+                if (!removed) ...[
                   const SizedBox(height: 20),
                   SizedBox(
                     width: double.infinity,
                     child: FilledButton(
                       style: FilledButton.styleFrom(
-                          backgroundColor: Colors.white,
-                          foregroundColor: state.accentColor,
-                          padding: const EdgeInsets.symmetric(vertical: 14)),
-                      onPressed: () => _buy(context, StoreProducts.removeAds.id),
+                        backgroundColor: AppColors.gold,
+                        foregroundColor: AppColors.navy,
+                        minimumSize: const Size(0, 52),
+                      ),
+                      onPressed: () =>
+                          _buy(context, StoreProducts.removeAds.id),
                       child: Text(
                           price.isEmpty
                               ? 'Remover anúncios'
-                              : 'Remover anúncios  •  $price',
-                          style: const TextStyle(
-                              fontSize: 15, fontWeight: FontWeight.w800)),
+                              : 'Remover anúncios  •  $price'),
                     ),
                   ),
                 ],
@@ -108,39 +112,41 @@ class _FreeBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final isLight = Theme.of(context).brightness == Brightness.light;
+    final surface = isLight ? AppColors.surface : AppColors.dSurface;
+    final border = isLight ? AppColors.border : AppColors.dBorder;
+    final onSurface = Theme.of(context).colorScheme.onSurface;
     const items = [
-      ('🎨', 'Todos os temas grátis'),
-      ('✍️', 'Editor completo, sem marca d\'água'),
-      ('📂', 'Todas as categorias liberadas'),
-      ('🖼️', 'Fundos, texturas e fotos reais'),
+      (LucideIcons.palette, 'Todos os temas grátis'),
+      (LucideIcons.pencil, 'Editor completo, sem marca d\'água'),
+      (LucideIcons.folderOpen, 'Todas as categorias liberadas'),
+      (LucideIcons.image, 'Fundos, texturas e fotos reais'),
     ];
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: scheme.surfaceContainerHighest.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(20),
+        color: surface,
+        borderRadius: BorderRadius.circular(AppRadii.categoryCard),
+        border: Border.all(color: border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Tudo isto é grátis',
-              style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 1,
-                  color: scheme.primary)),
+          Text('TUDO ISTO É GRÁTIS',
+              style: AppTextStyles.overline
+                  .copyWith(color: AppColors.navyLight)),
           const SizedBox(height: 12),
           for (final it in items)
             Padding(
-              padding: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.only(bottom: 10),
               child: Row(
                 children: [
-                  Text(it.$1, style: const TextStyle(fontSize: 18)),
+                  Icon(it.$1, size: 20, color: AppColors.navy),
                   const SizedBox(width: 12),
-                  Text(it.$2,
-                      style: const TextStyle(
-                          fontSize: 14, fontWeight: FontWeight.w600)),
+                  Expanded(
+                    child: Text(it.$2,
+                        style: AppTextStyles.body.copyWith(color: onSurface)),
+                  ),
                 ],
               ),
             ),
