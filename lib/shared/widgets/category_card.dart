@@ -6,9 +6,9 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/theme/category_style.dart';
 
-/// Card de categoria: gradiente próprio, chip de ícone (sup. esq.), seta
-/// (sup. dir.), nome + "N frases" (inf. esq.) e ícone grande como marca
-/// d'água cortado no canto inferior direito.
+/// Card de categoria: gradiente próprio + camadas temáticas (brilho de luz,
+/// marca d'água do ícone e scrim pra contraste), chip de ícone (sup. esq.),
+/// seta (sup. dir.) e nome + "N frases" (inf. esq.).
 class CategoryCard extends StatelessWidget {
   const CategoryCard({
     super.key,
@@ -28,8 +28,7 @@ class CategoryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = categoryStyle(id, index);
-    const white18 = Color(0x2EFFFFFF); // branco ~18%
-    const white14 = Color(0x24FFFFFF); // branco ~14% (marca d'água)
+    const white18 = Color(0x2EFFFFFF);
 
     return Semantics(
       button: true,
@@ -49,11 +48,33 @@ class CategoryCard extends StatelessWidget {
               height: AppSpacing.categoryCardHeight,
               child: Stack(
                 children: [
-                  // Marca d'água
+                  // Brilho de luz (celestial) no canto superior esquerdo.
                   Positioned(
-                    right: -14,
-                    bottom: -14,
-                    child: Icon(style.icon, size: 96, color: white14),
+                    left: -36,
+                    top: -40,
+                    child: _glow(140, const Color(0x33FFFFFF)),
+                  ),
+                  // Marca d'água do ícone (grande, cortada no canto inferior dir.)
+                  Positioned(
+                    right: -16,
+                    bottom: -18,
+                    child: Icon(style.icon,
+                        size: 104, color: const Color(0x22FFFFFF)),
+                  ),
+                  // Scrim sutil embaixo p/ contraste do texto (4.5:1).
+                  Positioned.fill(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.center,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Colors.transparent,
+                            Colors.black.withValues(alpha: 0.16),
+                          ],
+                        ),
+                      ),
+                    ),
                   ),
                   Padding(
                     padding: const EdgeInsets.all(14),
@@ -67,8 +88,10 @@ class CategoryCard extends StatelessWidget {
                               height: 40,
                               decoration: BoxDecoration(
                                 color: white18,
-                                borderRadius: BorderRadius.circular(
-                                    AppRadii.iconChip),
+                                borderRadius:
+                                    BorderRadius.circular(AppRadii.iconChip),
+                                border: Border.all(
+                                    color: const Color(0x33FFFFFF)),
                               ),
                               child: Icon(style.icon,
                                   size: 20, color: Colors.white),
@@ -99,4 +122,13 @@ class CategoryCard extends StatelessWidget {
       ),
     );
   }
+
+  Widget _glow(double size, Color color) => Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: RadialGradient(colors: [color, color.withValues(alpha: 0)]),
+        ),
+      );
 }

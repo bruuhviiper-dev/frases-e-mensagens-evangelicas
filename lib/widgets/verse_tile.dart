@@ -1,13 +1,18 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
+import '../core/theme/app_colors.dart';
+import '../core/theme/app_spacing.dart';
+import '../core/theme/app_text_styles.dart';
 import '../data/models.dart';
 import '../screens/create_screen.dart';
 import '../services/app_state.dart';
+import '../shared/widgets/buttons.dart';
 import 'share_helper.dart';
 
-/// Cartão de um versículo, com ações de favoritar, copiar e compartilhar.
+/// Cartão de uma frase na lista: surface + borda, frase em Lora e ações
+/// (favoritar, editar, criar imagem, copiar, compartilhar) em botões de 44px.
 class VerseTile extends StatelessWidget {
   const VerseTile({super.key, required this.verse});
 
@@ -17,74 +22,87 @@ class VerseTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = context.watch<AppState>();
     final fav = state.isFavorite(verse.id);
-    final scheme = Theme.of(context).colorScheme;
+    final isLight = Theme.of(context).brightness == Brightness.light;
+    final surface = isLight ? AppColors.surface : AppColors.dSurface;
+    final border = isLight ? AppColors.border : AppColors.dBorder;
+    final onSurface = Theme.of(context).colorScheme.onSurface;
     final shownText = state.personalize(verse.text);
     final shareText = state.personalize(verse.shareText);
-    return Card(
-      margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 14, 6, 4),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(shownText,
-                style: GoogleFonts.lora(fontSize: 16, height: 1.5)),
-            if (verse.reference.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Text(verse.reference,
-                  style: TextStyle(
-                      fontWeight: FontWeight.w800, color: scheme.primary)),
-            ],
-            Row(
-              children: [
-                IconButton(
-                  tooltip: 'Favoritar',
-                  icon: Icon(fav ? Icons.favorite : Icons.favorite_border,
-                      color: fav ? const Color(0xFFE11D48) : null),
-                  onPressed: () =>
-                      context.read<AppState>().toggleFavorite(verse.id),
-                ),
-                IconButton(
-                  tooltip: 'Editar',
-                  icon: const Icon(Icons.edit_rounded),
-                  onPressed: () => _edit(context, shownText),
-                ),
-                IconButton(
-                  tooltip: 'Criar imagem',
-                  icon: const Icon(Icons.image_rounded),
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => CreateScreen(initialText: shownText),
-                    ),
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: AppSpacing.cardGap),
+      decoration: BoxDecoration(
+        color: surface,
+        borderRadius: BorderRadius.circular(AppRadii.categoryCard),
+        border: Border.all(color: border),
+      ),
+      padding: const EdgeInsets.fromLTRB(16, 16, 10, 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(shownText,
+              style: AppTextStyles.verseBody.copyWith(color: onSurface)),
+          if (verse.reference.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.x2),
+            Text(verse.reference,
+                style: AppTextStyles.caption.copyWith(
+                    color: AppColors.navyLight, fontWeight: FontWeight.w700)),
+          ],
+          const SizedBox(height: AppSpacing.x1),
+          Row(
+            children: [
+              IconPillButton(
+                icon: fav ? LucideIcons.heartHandshake : LucideIcons.heart,
+                tooltip: fav ? 'Remover dos favoritos' : 'Favoritar',
+                foreground:
+                    fav ? const Color(0xFFE11D48) : AppColors.textMuted,
+                onPressed: () =>
+                    context.read<AppState>().toggleFavorite(verse.id),
+              ),
+              IconPillButton(
+                icon: LucideIcons.pencil,
+                tooltip: 'Editar frase',
+                foreground: AppColors.textMuted,
+                onPressed: () => _edit(context, shownText),
+              ),
+              IconPillButton(
+                icon: LucideIcons.image,
+                tooltip: 'Criar imagem',
+                foreground: AppColors.textMuted,
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => CreateScreen(initialText: shownText),
                   ),
                 ),
-                IconButton(
-                  tooltip: 'Copiar',
-                  icon: const Icon(Icons.copy_rounded),
-                  onPressed: () async {
-                    await ShareHelper.copy(shareText);
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Mensagem copiada!')),
-                      );
-                    }
-                  },
-                ),
-                const Spacer(),
-                IconButton(
-                  tooltip: 'Compartilhar',
-                  icon: const Icon(Icons.share_rounded),
-                  onPressed: () => ShareHelper.share(shareText),
-                ),
-              ],
-            ),
-          ],
-        ),
+              ),
+              IconPillButton(
+                icon: LucideIcons.copy,
+                tooltip: 'Copiar frase',
+                foreground: AppColors.textMuted,
+                onPressed: () async {
+                  await ShareHelper.copy(shareText);
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Mensagem copiada!')),
+                    );
+                  }
+                },
+              ),
+              const Spacer(),
+              IconPillButton(
+                icon: LucideIcons.share2,
+                tooltip: 'Compartilhar frase',
+                foreground: AppColors.navy,
+                onPressed: () => ShareHelper.share(shareText),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
 
-  /// Permite editar a mensagem (ex.: pôr o nome) antes de copiar/compartilhar.
+  /// Editar a mensagem (ex.: pôr o nome) antes de copiar/compartilhar.
   void _edit(BuildContext context, String initial) {
     final c = TextEditingController(text: initial);
     showModalBottomSheet(
@@ -93,15 +111,19 @@ class VerseTile extends StatelessWidget {
       showDragHandle: true,
       builder: (ctx) => Padding(
         padding: EdgeInsets.fromLTRB(
-            16, 0, 16, MediaQuery.of(ctx).viewInsets.bottom + 16),
+            AppSpacing.screenPadding,
+            0,
+            AppSpacing.screenPadding,
+            MediaQuery.of(ctx).viewInsets.bottom + 16),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Padding(
-              padding: EdgeInsets.only(bottom: 8),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
               child: Text('Editar mensagem',
-                  style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                  style: AppTextStyles.sectionTitle.copyWith(
+                      color: Theme.of(ctx).colorScheme.onSurface)),
             ),
             TextField(
               controller: c,
@@ -112,7 +134,7 @@ class VerseTile extends StatelessWidget {
               decoration: InputDecoration(
                 filled: true,
                 border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(AppRadii.button),
                     borderSide: BorderSide.none),
               ),
             ),
@@ -120,24 +142,24 @@ class VerseTile extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: OutlinedButton.icon(
+                  child: SecondaryButton(
+                    label: 'Copiar',
+                    icon: LucideIcons.copy,
                     onPressed: () async {
                       await ShareHelper.copy(c.text.trim());
                       if (ctx.mounted) Navigator.pop(ctx);
                     },
-                    icon: const Icon(Icons.copy_rounded),
-                    label: const Text('Copiar'),
                   ),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: FilledButton.icon(
+                  child: PrimaryButton(
+                    label: 'Compartilhar',
+                    icon: LucideIcons.share2,
                     onPressed: () {
                       Navigator.pop(ctx);
                       ShareHelper.share(c.text.trim());
                     },
-                    icon: const Icon(Icons.share_rounded),
-                    label: const Text('Compartilhar'),
                   ),
                 ),
               ],

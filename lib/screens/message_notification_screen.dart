@@ -1,9 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../core/theme/app_colors.dart';
+import '../core/theme/app_gradients.dart';
+import '../core/theme/app_spacing.dart';
+import '../core/theme/app_text_styles.dart';
+import '../shared/widgets/buttons.dart';
 import '../widgets/share_helper.dart';
 
-/// Tela aberta ao TOCAR na notificação diária: mostra exatamente a frase
-/// da notificação (via payload), com copiar e compartilhar.
+/// Tela aberta ao TOCAR na notificação diária: mostra a frase (via payload),
+/// com copiar e enviar — no gradiente navy da marca.
 class MessageNotificationScreen extends StatelessWidget {
   const MessageNotificationScreen({super.key, required this.message});
 
@@ -12,50 +18,47 @@ class MessageNotificationScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xFF4776E6), Color(0xFF8E54E9)],
-          ),
-        ),
+      body: DecoratedBox(
+        decoration:
+            BoxDecoration(gradient: AppGradients.of(AppGradients.verseOfDay)),
         child: SafeArea(
           child: Column(
             children: [
               Align(
                 alignment: Alignment.centerLeft,
-                child: IconButton(
-                  icon: const Icon(Icons.arrow_back_rounded,
-                      color: Colors.white),
-                  onPressed: () => Navigator.of(context).maybePop(),
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.x2),
+                  child: IconPillButton(
+                    icon: LucideIcons.arrowLeft,
+                    tooltip: 'Voltar',
+                    foreground: Colors.white,
+                    onPressed: () => Navigator.of(context).maybePop(),
+                  ),
                 ),
               ),
               const Spacer(),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: AppSpacing.x6),
                 child: Container(
-                  padding: const EdgeInsets.all(26),
+                  padding: const EdgeInsets.all(AppSpacing.x6),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.16),
-                    borderRadius: BorderRadius.circular(24),
-                    border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.28)),
+                    color: AppColors.onGradientSurface,
+                    borderRadius: BorderRadius.circular(AppRadii.verseCard),
+                    border:
+                        Border.all(color: Colors.white.withValues(alpha: 0.26)),
                   ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Text('✝️', style: TextStyle(fontSize: 46)),
+                      const Icon(LucideIcons.sparkles,
+                          size: 34, color: AppColors.gold),
                       const SizedBox(height: 18),
                       Text(
                         message,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontSize: 21,
-                          height: 1.4,
-                          color: Colors.white,
-                          fontWeight: FontWeight.w600,
-                        ),
+                        style: AppTextStyles.verseHighlight
+                            .copyWith(color: Colors.white),
                       ),
                     ],
                   ),
@@ -63,79 +66,38 @@ class MessageNotificationScreen extends StatelessWidget {
               ),
               const Spacer(),
               Padding(
-                padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
+                padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.x6, 0, AppSpacing.x6, AppSpacing.x8),
                 child: Row(
                   children: [
                     Expanded(
-                      child: _ActionBtn(
-                        icon: Icons.copy_rounded,
+                      child: GradientPillButton(
                         label: 'Copiar',
-                        onTap: () async {
+                        icon: LucideIcons.copy,
+                        onPressed: () async {
                           await ShareHelper.copy(message);
                           if (context.mounted) {
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                  content: Text('Frase copiada ✝️')),
+                              const SnackBar(content: Text('Frase copiada!')),
                             );
                           }
                         },
                       ),
                     ),
-                    const SizedBox(width: 14),
+                    const SizedBox(width: 12),
                     Expanded(
-                      child: _ActionBtn(
-                        icon: Icons.share_rounded,
-                        label: 'Enviar',
-                        filled: true,
-                        onTap: () => ShareHelper.share(message),
+                      child: FilledButton.icon(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: AppColors.gold,
+                          foregroundColor: AppColors.navy,
+                          minimumSize: const Size(0, 48),
+                        ),
+                        onPressed: () => ShareHelper.share(message),
+                        icon: const Icon(LucideIcons.share2, size: 18),
+                        label: const Text('Enviar'),
                       ),
                     ),
                   ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ActionBtn extends StatelessWidget {
-  const _ActionBtn({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-    this.filled = false,
-  });
-
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-  final bool filled;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: filled ? Colors.white : Colors.white.withValues(alpha: 0.18),
-      borderRadius: BorderRadius.circular(16),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 14),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon,
-                  size: 20,
-                  color: filled ? const Color(0xFF8A6D1A) : Colors.white),
-              const SizedBox(width: 8),
-              Text(
-                label,
-                style: TextStyle(
-                  color: filled ? const Color(0xFF8A6D1A) : Colors.white,
-                  fontWeight: FontWeight.w700,
                 ),
               ),
             ],
