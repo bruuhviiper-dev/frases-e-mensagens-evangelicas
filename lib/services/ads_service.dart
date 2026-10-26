@@ -5,16 +5,19 @@ import 'package:flutter/widgets.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 /// AdMob completo (Android/iOS): banner, intersticial, app-open e premiado.
-/// Usa IDs de TESTE (fase de testes). Na publicação, troque `_useTestAds` para
-/// false e preencha os IDs reais. NUNCA clique nos próprios anúncios reais.
+/// IDs REAIS de produção (Frases Evangélicas). Para voltar aos IDs de teste do
+/// Google, ligue `_useTestAds`. NUNCA clique nos próprios anúncios reais.
 class AdsService with WidgetsBindingObserver {
   AdsService._();
   static final AdsService instance = AdsService._();
 
   static const bool _useTestAds = false;
 
-  /// Padrão app2: SÓ banner. Intersticial/app-open ficam no código mas desligados.
-  static const bool _fullScreenAdsEnabled = false;
+  /// Monetização completa (padrão app2): banner + intersticial + app-open +
+  /// premiado. Os full-screen têm limites de frequência (ver abaixo) p/ não
+  /// incomodar: intersticial a cada N ações com intervalo mínimo; app-open só
+  /// ao RETORNAR pro app (nunca no cold start) e com folga de minutos.
+  static const bool _fullScreenAdsEnabled = true;
 
   // IDs de TESTE oficiais do Google
   static const _testBanner = 'ca-app-pub-3940256099942544/6300978111';
@@ -24,9 +27,9 @@ class AdsService with WidgetsBindingObserver {
 
   // IDs reais — Frases Evangélicas (AdMob). App ID no AndroidManifest.
   static const _realBanner = 'ca-app-pub-5880219350817278/1492362799';
-  static const _realInterstitial = 'ca-app-pub-0000000000000000/0000000000';
-  static const _realRewarded = 'ca-app-pub-0000000000000000/0000000000';
-  static const _realAppOpen = 'ca-app-pub-0000000000000000/0000000000';
+  static const _realInterstitial = 'ca-app-pub-5880219350817278/1833143105';
+  static const _realRewarded = 'ca-app-pub-5880219350817278/8147270018';
+  static const _realAppOpen = 'ca-app-pub-5880219350817278/4459306445';
   static bool _ph(String id) => id.contains('0000000000');
 
   bool _initialized = false;
@@ -41,7 +44,7 @@ class AdsService with WidgetsBindingObserver {
   DateTime? _lastAppOpenShown;
   bool _showingFullScreenAd = false;
 
-  static const int interstitialEvery = 8;
+  static const int interstitialEvery = 10;
   int _actionsSinceLastAd = 0;
   DateTime? _lastInterstitialShown;
 
@@ -86,7 +89,11 @@ class AdsService with WidgetsBindingObserver {
         onAdLoaded: (ad) {
           var earned = false;
           ad.fullScreenContentCallback = FullScreenContentCallback(
-            onAdShowedFullScreenContent: (_) => _showingFullScreenAd = true,
+            onAdShowedFullScreenContent: (_) {
+              _showingFullScreenAd = true;
+              // Evita app-open logo após o premiado (que o usuário escolheu ver).
+              _lastAppOpenShown = DateTime.now();
+            },
             onAdDismissedFullScreenContent: (ad) {
               _showingFullScreenAd = false;
               ad.dispose();
@@ -141,7 +148,7 @@ class AdsService with WidgetsBindingObserver {
     if (_actionsSinceLastAd < interstitialEvery) return;
     final now = DateTime.now();
     if (_lastInterstitialShown != null &&
-        now.difference(_lastInterstitialShown!) < const Duration(seconds: 60)) {
+        now.difference(_lastInterstitialShown!) < const Duration(seconds: 90)) {
       return;
     }
     final ad = _interstitial;
@@ -168,6 +175,8 @@ class AdsService with WidgetsBindingObserver {
     _interstitial = null;
     _actionsSinceLastAd = 0;
     _lastInterstitialShown = now;
+    // Evita anúncio duplo: segura o app-open por um tempo após o intersticial.
+    _lastAppOpenShown = now;
   }
 
   // ----- App Open -----

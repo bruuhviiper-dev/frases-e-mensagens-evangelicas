@@ -13,6 +13,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../core/theme/app_colors.dart';
 import '../core/theme/app_gradients.dart';
 import '../core/theme/app_text_styles.dart';
 import '../data/app_info.dart';
@@ -20,6 +21,7 @@ import '../data/image_backgrounds.dart';
 import '../data/photo_backgrounds.dart';
 import '../data/story_backgrounds.dart';
 import '../data/textures.dart';
+import '../services/ads_service.dart';
 import '../services/app_state.dart';
 import '../services/rate_prompt.dart';
 
@@ -103,12 +105,30 @@ class _CreateScreenState extends State<CreateScreen> {
     super.dispose();
   }
 
-  // Padrão app2/app27: editor 100% grátis — nada é bloqueado.
-  bool _pro(AppState s) => true;
+  // Padrão app2: base grátis (1ª fonte/cor/formato) + recursos PRO (fontes,
+  // cores, formatos, sua foto, assinatura e salvar em HD) liberados por um
+  // vídeo premiado por 24h — ou pela compra premium. Compartilhar é sempre livre.
+  bool _pro(AppState s) => s.hasTemporaryPro || s.isPremium;
 
-  /// Editor 100% grátis (padrão app2/app27): nada é bloqueado, então este
-  /// método nunca é chamado — mantido só para compatibilidade das chamadas.
-  void _unlock(AppState s) {}
+  /// Mostra a oferta de desbloqueio por vídeo. Ao concluir o premiado, libera
+  /// todos os recursos PRO por 24h (grava no AppState).
+  Future<void> _unlock(AppState s) async {
+    final ok = await showModalBottomSheet<bool>(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => const _UnlockSheet(),
+    );
+    if (ok != true || !mounted) return;
+    final granted = await AdsService.instance.showRewarded(() {
+      s.grantTemporaryPro(const Duration(hours: 24));
+    });
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(granted
+          ? 'Tudo liberado por 24 horas! ✨'
+          : 'Vídeo não disponível agora. Tente de novo em instantes.'),
+    ));
+  }
 
   Future<Uint8List?> _capture() async {
     final boundary =
@@ -646,4 +666,61 @@ class _CreateScreenState extends State<CreateScreen> {
           ],
         ),
       );
+}
+
+/// Oferta de desbloqueio: assistir um vídeo premiado para liberar os recursos
+/// PRO do editor por 24h. Retorna `true` quando o usuário aceita assistir.
+class _UnlockSheet extends StatelessWidget {
+  const _UnlockSheet();
+
+  @override
+  Widget build(BuildContext context) {
+    final onSurface = Theme.of(context).colorScheme.onSurface;
+    return SafeArea(
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+            24, 4, 24, 20 + MediaQuery.of(context).viewPadding.bottom),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 60,
+              height: 60,
+              decoration: BoxDecoration(
+                gradient: AppGradients.of(const [AppColors.navy, AppColors.navyLight]),
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: const Icon(LucideIcons.crown, color: AppColors.gold, size: 30),
+            ),
+            const SizedBox(height: 16),
+            Text('Desbloquear recursos PRO',
+                textAlign: TextAlign.center,
+                style: AppTextStyles.sectionTitle.copyWith(color: onSurface)),
+            const SizedBox(height: 8),
+            Text(
+              'Assista a um vídeo rápido e libere todas as fontes, cores, '
+              'formatos, a sua foto, a assinatura e o salvar em HD por 24 horas.',
+              textAlign: TextAlign.center,
+              style: AppTextStyles.body
+                  .copyWith(color: onSurface.withValues(alpha: 0.7)),
+            ),
+            const SizedBox(height: 20),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: () => Navigator.pop(context, true),
+                icon: const Icon(LucideIcons.play, size: 18),
+                label: const Text('Assistir vídeo e liberar'),
+              ),
+            ),
+            const SizedBox(height: 8),
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Agora não'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
