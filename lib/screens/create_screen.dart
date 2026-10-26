@@ -8,12 +8,14 @@ import 'package:flutter/rendering.dart';
 import 'package:gal/gal.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../core/theme/app_gradients.dart';
+import '../core/theme/app_text_styles.dart';
 import '../data/app_info.dart';
-import '../data/app_theme.dart';
 import '../data/image_backgrounds.dart';
 import '../data/photo_backgrounds.dart';
 import '../data/story_backgrounds.dart';
@@ -124,7 +126,7 @@ class _CreateScreenState extends State<CreateScreen> {
       if (bytes == null) return;
       final dir = await getTemporaryDirectory();
       final file =
-          File('${dir.path}/aniversario_${DateTime.now().millisecondsSinceEpoch}.png');
+          File('${dir.path}/frase_${DateTime.now().millisecondsSinceEpoch}.png');
       await file.writeAsBytes(bytes);
       await Share.shareXFiles([XFile(file.path)],
           text: noWatermark ? '' : '✝️ ${AppInfo.appName}\n${AppInfo.shareFooter}');
@@ -253,7 +255,7 @@ class _CreateScreenState extends State<CreateScreen> {
                   child: Container(
                     decoration: BoxDecoration(
                       gradient:
-                          bgImage == null ? AppTheme.gradient(bg.colors) : null,
+                          bgImage == null ? AppGradients.of(bg.colors) : null,
                       image: bgImage,
                     ),
                     child: Stack(
@@ -310,7 +312,7 @@ class _CreateScreenState extends State<CreateScreen> {
               for (var i = 0; i < _formats.length; i++)
                 ChoiceChip(
                   avatar: (i > 0 && !pro)
-                      ? const Icon(Icons.lock_rounded, size: 14)
+                      ? const Icon(LucideIcons.lock, size: 14)
                       : null,
                   label: Text(_formats[i].label),
                   selected: _format == i,
@@ -336,7 +338,7 @@ class _CreateScreenState extends State<CreateScreen> {
                       style: GoogleFonts.getFont(_fonts[i],
                           fontWeight: sel ? FontWeight.w800 : FontWeight.w500)),
                   avatar: locked
-                      ? const Icon(Icons.lock_rounded, size: 14)
+                      ? const Icon(LucideIcons.lock, size: 14)
                       : null,
                   backgroundColor: sel
                       ? Theme.of(context).colorScheme.primaryContainer
@@ -372,7 +374,7 @@ class _CreateScreenState extends State<CreateScreen> {
                             width: _color == i ? 3 : 1),
                       ),
                       child: (i > 1 && !pro)
-                          ? const Icon(Icons.lock_rounded,
+                          ? const Icon(LucideIcons.lock,
                               size: 14, color: Colors.black54)
                           : null,
                     ),
@@ -405,7 +407,7 @@ class _CreateScreenState extends State<CreateScreen> {
                     width: 48,
                     clipBehavior: Clip.antiAlias,
                     decoration: BoxDecoration(
-                      gradient: b.isImage ? null : AppTheme.gradient(b.colors),
+                      gradient: b.isImage ? null : AppGradients.of(b.colors),
                       image: b.isImage
                           ? DecorationImage(
                               image: AssetImage(b.asset!), fit: BoxFit.cover)
@@ -503,7 +505,9 @@ class _CreateScreenState extends State<CreateScreen> {
             child: Row(
               children: [
                 Text('Fotos reais',
-                    style: Theme.of(context).textTheme.titleSmall),
+                    style: AppTextStyles.sectionTitle.copyWith(
+                        fontSize: 15,
+                        color: Theme.of(context).colorScheme.onSurface)),
                 const SizedBox(width: 8),
                 Container(
                   padding:
@@ -556,7 +560,7 @@ class _CreateScreenState extends State<CreateScreen> {
                               child:
                                   CircularProgressIndicator(strokeWidth: 2))),
                       errorWidget: (_, _, _) =>
-                          const Icon(Icons.broken_image_rounded, size: 18),
+                          const Icon(LucideIcons.imageOff, size: 18),
                     ),
                   ),
                 );
@@ -571,9 +575,7 @@ class _CreateScreenState extends State<CreateScreen> {
               Expanded(
                 child: OutlinedButton.icon(
                   onPressed: () => pro ? _pickPhoto() : _unlock(state),
-                  icon: Icon(pro
-                      ? Icons.add_photo_alternate_rounded
-                      : Icons.lock_rounded),
+                  icon: Icon(pro ? LucideIcons.imagePlus : LucideIcons.lock),
                   label: const Text('Sua foto'),
                 ),
               ),
@@ -581,7 +583,7 @@ class _CreateScreenState extends State<CreateScreen> {
               Expanded(
                 child: OutlinedButton.icon(
                   onPressed: () => pro ? _editSignature(state) : _unlock(state),
-                  icon: Icon(pro ? Icons.draw_rounded : Icons.lock_rounded),
+                  icon: Icon(pro ? LucideIcons.penLine : LucideIcons.lock),
                   label: const Text('Assinatura'),
                 ),
               ),
@@ -595,13 +597,13 @@ class _CreateScreenState extends State<CreateScreen> {
                     width: 18,
                     height: 18,
                     child: CircularProgressIndicator(strokeWidth: 2))
-                : const Icon(Icons.share_rounded),
+                : const Icon(LucideIcons.share2),
             label: const Text('Compartilhar imagem'),
           ),
           const SizedBox(height: 10),
           OutlinedButton.icon(
             onPressed: _busy ? null : () => pro ? _saveGallery() : _unlock(state),
-            icon: Icon(pro ? Icons.download_rounded : Icons.lock_rounded),
+            icon: Icon(pro ? LucideIcons.download : LucideIcons.lock),
             label: const Text('Salvar na galeria (HD)'),
           ),
           const SizedBox(height: 10),
@@ -609,10 +611,10 @@ class _CreateScreenState extends State<CreateScreen> {
             onPressed: () {
               final t = _controller.text.trim();
               if (t.isNotEmpty) {
-                Share.share('$t\n\n🎂 ${AppInfo.appName}\n${AppInfo.shareFooter}');
+                Share.share('$t\n\n✝️ ${AppInfo.appName}\n${AppInfo.shareFooter}');
               }
             },
-            icon: const Icon(Icons.text_fields_rounded),
+            icon: const Icon(LucideIcons.type),
             label: const Text('Compartilhar texto'),
           ),
         ],
@@ -624,7 +626,10 @@ class _CreateScreenState extends State<CreateScreen> {
         padding: const EdgeInsets.only(bottom: 8),
         child: Row(
           children: [
-            Text(t, style: Theme.of(context).textTheme.titleSmall),
+            Text(t,
+                style: AppTextStyles.sectionTitle.copyWith(
+                    fontSize: 15,
+                    color: Theme.of(context).colorScheme.onSurface)),
             const SizedBox(width: 8),
             if (!pro)
               Container(

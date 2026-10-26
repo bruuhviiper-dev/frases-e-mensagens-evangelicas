@@ -87,7 +87,7 @@ class SplashScreen extends StatelessWidget {
                     bottom: 28 + MediaQuery.of(context).viewPadding.bottom),
                 child: Text(
                   'por Phantom Tecnologia',
-                  style: GoogleFonts.poppins(
+                  style: GoogleFonts.plusJakartaSans(
                     fontSize: 12,
                     color: Colors.white.withValues(alpha: 0.82),
                     fontWeight: FontWeight.w500,

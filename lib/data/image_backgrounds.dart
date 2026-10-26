@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
 
-/// 96 fundos-imagem ROMÂNTICOS (silhuetas de casal se olhando, corações,
-/// corações entrelaçados, casal sob a lua, casal sentado, chuva de corações —
-/// 8 cenas × 12 paletas × variações). Assets leves, offline. A identidade do app.
+/// 36 fundos-imagem EVANGÉLICOS (arte temática: cruz, pomba da paz, Bíblia
+/// aberta, amanhecer nas montanhas, vitral de catedral e cruz com raios de luz
+/// — 6 cenas × 6 paletas celestiais). Assets leves, offline. Gerados para o
+/// nicho do app (fé, esperança, adoração), substituindo os antigos fundos
+/// românticos herdados do app de amor.
 class ImageBackgrounds {
   ImageBackgrounds._();
 
   static List<String> get all => [
-        for (var i = 1; i <= 96; i++)
-          'assets/backgrounds/bg${i.toString().padLeft(2, '0')}.jpg',
+        for (var i = 1; i <= 36; i++)
+          'assets/backgrounds/ev_img${i.toString().padLeft(2, '0')}.jpg',
       ];
 }
 
