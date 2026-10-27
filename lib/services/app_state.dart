@@ -121,9 +121,14 @@ class AppState extends ChangeNotifier {
   bool get adsRemoved =>
       _entitlements.contains(pRemoveAds) || hasBundle;
 
-  /// Pode compartilhar imagens sem a marca d'água (assinatura).
+  /// Pode compartilhar imagens sem a marca d'água. Quem comprou "remover
+  /// anúncios" também ganha isso (editor completo, para sempre); o usuário
+  /// grátis libera por 24h assistindo a um vídeo (hasTemporaryPro).
   bool get canRemoveWatermark =>
-      _entitlements.contains(pWatermark) || hasBundle || hasTemporaryPro;
+      _entitlements.contains(pWatermark) ||
+      hasBundle ||
+      hasTemporaryPro ||
+      adsRemoved;
 
   /// Tem acesso às categorias exclusivas (pacote, bundle ou assinatura).
   bool get ownsExclusivePack => ownsProduct(pPack) || hasTemporaryPro;

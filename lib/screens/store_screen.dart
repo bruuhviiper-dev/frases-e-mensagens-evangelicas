@@ -10,8 +10,11 @@ import '../services/app_state.dart';
 import '../services/purchase_service.dart';
 import '../services/store_products.dart';
 
-/// Loja enxuta: o único produto é "Remover anúncios" (compra única). Todo o
-/// resto do app — temas, editor, marca d'água, categorias — é grátis.
+/// Loja enxuta: o único produto é "Remover anúncios" (compra única). Além de
+/// tirar os anúncios, libera o editor completo (fontes, cores, formatos, sua
+/// foto, assinatura, salvar em HD) e remove a marca d'água — para sempre. O
+/// conteúdo (temas, categorias, fundos) é sempre grátis; o usuário grátis
+/// também libera o editor por 24h assistindo a um vídeo.
 class StoreScreen extends StatelessWidget {
   const StoreScreen({super.key});
 
@@ -73,7 +76,7 @@ class StoreScreen extends StatelessWidget {
                 Text(
                     removed
                         ? 'Que Deus te abençoe pelo apoio 🙏 Aproveite tudo sem interrupções.'
-                        : 'Pagamento único, para sempre. Sem assinaturas.',
+                        : 'Pagamento único, para sempre. Remove os anúncios e libera o editor completo, sem marca d\'água.',
                     style: AppTextStyles.body
                         .copyWith(color: Colors.white.withValues(alpha: 0.9))),
                 if (!removed) ...[
@@ -118,9 +121,9 @@ class _FreeBadge extends StatelessWidget {
     final onSurface = Theme.of(context).colorScheme.onSurface;
     const items = [
       (LucideIcons.palette, 'Todos os temas grátis'),
-      (LucideIcons.pencil, 'Editor completo, sem marca d\'água'),
       (LucideIcons.folderOpen, 'Todas as categorias liberadas'),
       (LucideIcons.image, 'Fundos, texturas e fotos reais'),
+      (LucideIcons.share2, 'Criar e compartilhar à vontade'),
     ];
     return Container(
       padding: const EdgeInsets.all(18),

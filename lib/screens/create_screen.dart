@@ -107,8 +107,9 @@ class _CreateScreenState extends State<CreateScreen> {
 
   // Padrão app2: base grátis (1ª fonte/cor/formato) + recursos PRO (fontes,
   // cores, formatos, sua foto, assinatura e salvar em HD) liberados por um
-  // vídeo premiado por 24h — ou pela compra premium. Compartilhar é sempre livre.
-  bool _pro(AppState s) => s.hasTemporaryPro || s.isPremium;
+  // vídeo premiado por 24h — ou para sempre por quem compra "remover anúncios"
+  // (payers nunca veem vídeo). Compartilhar imagem/texto é sempre livre.
+  bool _pro(AppState s) => s.hasTemporaryPro || s.isPremium || s.adsRemoved;
 
   /// Mostra a oferta de desbloqueio por vídeo. Ao concluir o premiado, libera
   /// todos os recursos PRO por 24h (grava no AppState).
@@ -405,7 +406,7 @@ class _CreateScreenState extends State<CreateScreen> {
           const SizedBox(height: 14),
 
           // ---- Fundos (gradientes + alguns temáticos) ----
-          _proLabel(context, 'Fundos', pro),
+          _proLabel(context, 'Fundos', pro, locked: false),
           SizedBox(
             height: 56,
             child: ListView.separated(
@@ -447,7 +448,7 @@ class _CreateScreenState extends State<CreateScreen> {
           const SizedBox(height: 14),
 
           // ---- Fundos-imagem (offline) ----
-          _proLabel(context, 'Fundos-imagem', pro),
+          _proLabel(context, 'Fundos-imagem', pro, locked: false),
           SizedBox(
             height: 64,
             child: ListView.separated(
@@ -484,7 +485,7 @@ class _CreateScreenState extends State<CreateScreen> {
           const SizedBox(height: 14),
 
           // ---- Texturas (offline) ----
-          _proLabel(context, 'Texturas', pro),
+          _proLabel(context, 'Texturas', pro, locked: false),
           SizedBox(
             height: 64,
             child: ListView.separated(
@@ -642,7 +643,11 @@ class _CreateScreenState extends State<CreateScreen> {
     );
   }
 
-  Widget _proLabel(BuildContext context, String t, bool pro) => Padding(
+  /// [locked] = a seção tem recursos PRO (mostra o selo quando ainda não
+  /// liberado). Os fundos são sempre grátis, então passam locked:false.
+  Widget _proLabel(BuildContext context, String t, bool pro,
+          {bool locked = true}) =>
+      Padding(
         padding: const EdgeInsets.only(bottom: 8),
         child: Row(
           children: [
@@ -651,7 +656,7 @@ class _CreateScreenState extends State<CreateScreen> {
                     fontSize: 15,
                     color: Theme.of(context).colorScheme.onSurface)),
             const SizedBox(width: 8),
-            if (!pro)
+            if (!pro && locked)
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
