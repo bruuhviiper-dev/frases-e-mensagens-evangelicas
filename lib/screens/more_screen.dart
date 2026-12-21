@@ -61,7 +61,7 @@ class MoreScreen extends StatelessWidget {
             const Divider(height: 8),
             _Tile(
               icon: LucideIcons.layoutGrid,
-              title: 'Mais apps da Phantom Tecnologia',
+              title: 'Mais apps da Beggins',
               subtitle: 'Veja todos os nossos apps na Play Store',
               trailing: LucideIcons.externalLink,
               onTap: () => _open(AppInfo.devUrl),

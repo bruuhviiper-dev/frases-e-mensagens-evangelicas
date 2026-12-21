@@ -86,7 +86,7 @@ class SplashScreen extends StatelessWidget {
                 padding: EdgeInsets.only(
                     bottom: 28 + MediaQuery.of(context).viewPadding.bottom),
                 child: Text(
-                  'por Phantom Tecnologia',
+                  'por Beggins Apps',
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 12,
                     color: Colors.white.withValues(alpha: 0.82),
