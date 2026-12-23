@@ -18,6 +18,7 @@ import 'services/app_state.dart';
 import 'services/notification_service.dart';
 import 'services/purchase_service.dart';
 import 'widgets/banner_ad.dart';
+import 'services/rate_prompt.dart';
 
 /// Navegador raiz — abre a frase ao tocar na notificação (mesmo app fechado).
 final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -151,6 +152,14 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   int _index = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) RatePrompt.checkOnOpen(context: context);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
