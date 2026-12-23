@@ -24,12 +24,14 @@ class AdsService with WidgetsBindingObserver {
   static const _testInterstitial = 'ca-app-pub-3940256099942544/1033173712';
   static const _testRewarded = 'ca-app-pub-3940256099942544/5224354917';
   static const _testAppOpen = 'ca-app-pub-3940256099942544/9257395921';
+  static const _testNative = 'ca-app-pub-3940256099942544/2247696110';
 
   // IDs reais — Frases Evangélicas (AdMob). App ID no AndroidManifest.
   static const _realBanner = 'ca-app-pub-5880219350817278/1492362799';
   static const _realInterstitial = 'ca-app-pub-5880219350817278/1833143105';
   static const _realRewarded = 'ca-app-pub-5880219350817278/8147270018';
   static const _realAppOpen = 'ca-app-pub-5880219350817278/4459306445';
+  static const _realNative = 'ca-app-pub-5880219350817278/4901038387';
   static bool _ph(String id) => id.contains('0000000000');
 
   bool _initialized = false;
@@ -56,6 +58,8 @@ class AdsService with WidgetsBindingObserver {
       (_useTestAds || _ph(_realRewarded)) ? _testRewarded : _realRewarded;
   String get _appOpenUnitId =>
       (_useTestAds || _ph(_realAppOpen)) ? _testAppOpen : _realAppOpen;
+  String get nativeUnitId =>
+      (_useTestAds || _ph(_realNative)) ? _testNative : _realNative;
 
   void init() {
     if (_initialized || !_supported) return;
