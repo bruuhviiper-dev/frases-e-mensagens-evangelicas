@@ -5,3 +5,7 @@ build/
 android/key.properties
 *.keystore
 *.jks
+
+android/build/
+android/.kotlin/
+
