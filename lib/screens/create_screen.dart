@@ -144,7 +144,13 @@ class _CreateScreenState extends State<CreateScreen> {
     setState(() => _busy = true);
     try {
       final bytes = await _capture();
-      if (bytes == null) return;
+      if (bytes == null) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Não foi possível gerar a imagem. Tente novamente.')));
+        }
+        return;
+      }
       final dir = await getTemporaryDirectory();
       final file =
           File('${dir.path}/frase_${DateTime.now().millisecondsSinceEpoch}.png');
@@ -162,7 +168,13 @@ class _CreateScreenState extends State<CreateScreen> {
     setState(() => _busy = true);
     try {
       final bytes = await _capture();
-      if (bytes == null) return;
+      if (bytes == null) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Não foi possível gerar a imagem. Tente novamente.')));
+        }
+        return;
+      }
       await Gal.putImageBytes(bytes, album: 'Frases Evangélicas');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
