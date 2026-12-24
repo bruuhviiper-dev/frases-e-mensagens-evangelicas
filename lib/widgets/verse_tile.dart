@@ -93,11 +93,54 @@ class VerseTile extends StatelessWidget {
                 icon: LucideIcons.share2,
                 tooltip: 'Compartilhar frase',
                 foreground: AppColors.navy,
-                onPressed: () => ShareHelper.share(shareText),
+                onPressed: () => _shareSheet(context, shownText, shareText),
               ),
             ],
           ),
         ],
+      ),
+    );
+  }
+
+  /// Bottom sheet de compartilhamento: texto ou imagem via editor.
+  void _shareSheet(BuildContext context, String shownText, String shareText) {
+    showModalBottomSheet(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 4),
+              child: Text(
+                'Compartilhar mensagem',
+                style: AppTextStyles.sectionTitle.copyWith(
+                    color: Theme.of(ctx).colorScheme.onSurface),
+              ),
+            ),
+            ListTile(
+              leading: Icon(LucideIcons.image, color: AppColors.navy),
+              title: const Text('Compartilhar como imagem'),
+              subtitle: const Text('Crie um cartão personalizado'),
+              onTap: () {
+                Navigator.pop(ctx);
+                Navigator.of(context).push(MaterialPageRoute(
+                  builder: (_) => CreateScreen(initialText: shownText),
+                ));
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.share_rounded),
+              title: const Text('Compartilhar texto'),
+              onTap: () {
+                Navigator.pop(ctx);
+                ShareHelper.share(shareText);
+              },
+            ),
+            const SizedBox(height: 4),
+          ],
+        ),
       ),
     );
   }
