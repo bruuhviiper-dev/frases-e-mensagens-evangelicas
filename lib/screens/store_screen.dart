@@ -6,6 +6,7 @@ import '../core/theme/app_colors.dart';
 import '../core/theme/app_gradients.dart';
 import '../core/theme/app_spacing.dart';
 import '../core/theme/app_text_styles.dart';
+import '../services/ads_service.dart';
 import '../services/app_state.dart';
 import '../services/purchase_service.dart';
 import '../services/store_products.dart';
@@ -101,6 +102,30 @@ class StoreScreen extends StatelessWidget {
               ],
             ),
           ),
+          const SizedBox(height: 12),
+          if (!removed)
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                ),
+                onPressed: () async {
+                  final ctx = context;
+                  final shown = await AdsService.instance.showRewarded(
+                      () => ctx.read<AppState>()
+                          .grantTemporaryPro(const Duration(hours: 24)));
+                  if (!ctx.mounted) return;
+                  ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(
+                      content: Text(shown
+                          ? '24h sem anúncios desbloqueadas! 🎉'
+                          : 'Vídeo ainda carregando…')));
+                  if (shown && ctx.mounted) Navigator.of(ctx).pop();
+                },
+                icon: const Icon(Icons.play_circle_outline_rounded),
+                label: const Text('Ver vídeo — 24h sem anúncios'),
+              ),
+            ),
           const SizedBox(height: 20),
           const _FreeBadge(),
         ],
