@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/theme/app_colors.dart';
@@ -58,6 +58,7 @@ class AppBottomNav extends StatelessWidget {
                     pill: pill,
                     active: active,
                     muted: muted,
+                    showBadge: i == 4,
                     onTap: () => onTap(i),
                   ),
                 ),
@@ -77,12 +78,14 @@ class _Tab extends StatelessWidget {
     required this.active,
     required this.muted,
     required this.onTap,
+    this.showBadge = false,
   });
 
   final NavItemData data;
   final bool selected;
   final Color pill, active, muted;
   final VoidCallback onTap;
+  final bool showBadge;
 
   @override
   Widget build(BuildContext context) {
@@ -104,7 +107,13 @@ class _Tab extends StatelessWidget {
                 color: selected ? pill : Colors.transparent,
                 borderRadius: BorderRadius.circular(16),
               ),
-              child: Icon(data.icon, size: 20, color: color),
+              child: showBadge
+                  ? Badge(
+                      backgroundColor: const Color(0xFF0D9488),
+                      smallSize: 8,
+                      child: Icon(data.icon, size: 20, color: color),
+                    )
+                  : Icon(data.icon, size: 20, color: color),
             ),
             const SizedBox(height: 4),
             Text(
