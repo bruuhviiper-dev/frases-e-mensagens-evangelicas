@@ -88,8 +88,8 @@ class SettingsScreen extends StatelessWidget {
           ListTile(
             leading: const Icon(LucideIcons.share2, color: AppColors.navy),
             title: Text('Compartilhar o app', style: AppTextStyles.body),
-            onTap: () => Share.share(
-                'Conheça o ${AppInfo.appName}! ${AppInfo.playUrl}'),
+            onTap: () => SharePlus.instance.share(ShareParams(
+                text: 'Conheça o ${AppInfo.appName}! ${AppInfo.playUrl}')),
           ),
           ListTile(
             leading: const Icon(LucideIcons.layoutGrid, color: AppColors.navy),
