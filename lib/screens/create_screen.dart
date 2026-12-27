@@ -155,9 +155,8 @@ class _CreateScreenState extends State<CreateScreen> {
       final file =
           File('${dir.path}/frase_${DateTime.now().millisecondsSinceEpoch}.png');
       await file.writeAsBytes(bytes);
-      await SharePlus.instance.share(ShareParams(
-          files: [XFile(file.path)],
-          text: noWatermark ? '' : '✝️ ${AppInfo.appName}\n${AppInfo.shareFooter}'));
+      await Share.shareXFiles([XFile(file.path)],
+          text: noWatermark ? '' : '✝️ ${AppInfo.appName}\n${AppInfo.shareFooter}');
       await RatePrompt.registerPositiveAction();
     } catch (_) {
       if (mounted) {
@@ -650,7 +649,7 @@ class _CreateScreenState extends State<CreateScreen> {
             onPressed: () {
               final t = _controller.text.trim();
               if (t.isNotEmpty) {
-                SharePlus.instance.share(ShareParams(text: '$t\n\n✝️ ${AppInfo.appName}\n${AppInfo.shareFooter}'));
+                Share.share('$t\n\n✝️ ${AppInfo.appName}\n${AppInfo.shareFooter}');
               }
             },
             icon: const Icon(LucideIcons.type),
