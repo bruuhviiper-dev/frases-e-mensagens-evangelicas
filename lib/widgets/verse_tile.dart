@@ -8,6 +8,7 @@ import '../core/theme/app_text_styles.dart';
 import '../data/models.dart';
 import '../screens/create_screen.dart';
 import '../services/app_state.dart';
+import '../services/rate_prompt.dart';
 import '../shared/widgets/buttons.dart';
 import 'share_helper.dart';
 
@@ -56,8 +57,11 @@ class VerseTile extends StatelessWidget {
                 tooltip: fav ? 'Remover dos favoritos' : 'Favoritar',
                 foreground:
                     fav ? const Color(0xFFE11D48) : AppColors.textMuted,
-                onPressed: () =>
-                    context.read<AppState>().toggleFavorite(verse.id),
+                onPressed: () {
+                  final wasFav = context.read<AppState>().isFavorite(verse.id);
+                  context.read<AppState>().toggleFavorite(verse.id);
+                  if (!wasFav) RatePrompt.registerPositiveAction(context: context);
+                },
               ),
               IconPillButton(
                 icon: LucideIcons.pencil,
@@ -93,7 +97,10 @@ class VerseTile extends StatelessWidget {
                 icon: LucideIcons.share2,
                 tooltip: 'Compartilhar frase',
                 foreground: AppColors.navy,
-                onPressed: () => _shareSheet(context, shownText, shareText),
+                onPressed: () {
+                  RatePrompt.registerPositiveAction(context: context);
+                  _shareSheet(context, shownText, shareText);
+                },
               ),
             ],
           ),

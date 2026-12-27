@@ -11,6 +11,7 @@ import '../shared/widgets/app_top_bar.dart';
 import '../shared/widgets/category_grid.dart';
 import '../shared/widgets/section_header.dart';
 import '../shared/widgets/verse_card.dart';
+import '../widgets/native_ad.dart';
 import '../widgets/share_helper.dart';
 import 'category_screen.dart';
 import 'messages_screen.dart';
@@ -63,6 +64,7 @@ class HomeScreen extends StatelessWidget {
                     onShare: () => ShareHelper.share(share),
                   ),
                   const SizedBox(height: AppSpacing.x6),
+                  if (!state.adsRemoved) const NativeAdInline(),
                   const SectionHeader(title: 'Categorias'),
                   const SizedBox(height: AppSpacing.x3),
                   CategoryGrid(
