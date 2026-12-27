@@ -1,4 +1,4 @@
-import 'dart:io';
+﻿import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -47,6 +47,8 @@ class _Format {
 class _CreateScreenState extends State<CreateScreen> {
   final _controller = TextEditingController();
   final _cardKey = GlobalKey();
+  final _scrollController = ScrollController();
+  final _scrollController = ScrollController();
 
   int _bg = 0;
   int _format = 0;
@@ -102,6 +104,7 @@ class _CreateScreenState extends State<CreateScreen> {
   @override
   void dispose() {
     _controller.dispose();
+    _scrollController.dispose();
     super.dispose();
   }
 
@@ -132,11 +135,20 @@ class _CreateScreenState extends State<CreateScreen> {
   }
 
   Future<Uint8List?> _capture() async {
-    final boundary =
-        _cardKey.currentContext!.findRenderObject() as RenderRepaintBoundary;
-    final img = await boundary.toImage(pixelRatio: 3.5);
-    final bytes = await img.toByteData(format: ui.ImageByteFormat.png);
-    return bytes?.buffer.asUint8List();
+    // Scroll preview back into view so RepaintBoundary has a valid layer.
+    _scrollController.jumpTo(0);
+    await WidgetsBinding.instance.endOfFrame;
+    final ctx = _cardKey.currentContext;
+    if (ctx == null) return null;
+    final boundary = ctx.findRenderObject();
+    if (boundary is! RenderRepaintBoundary) return null;
+    try {
+      final img = await boundary.toImage(pixelRatio: 3.5);
+      final bytes = await img.toByteData(format: ui.ImageByteFormat.png);
+      return bytes?.buffer.asUint8List();
+    } catch (_) {
+      return null;
+    }
   }
 
   Future<void> _shareImage(bool noWatermark) async {
@@ -279,6 +291,7 @@ class _CreateScreenState extends State<CreateScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Criar imagem')),
       body: ListView(
+        controller: _scrollController,
         padding: EdgeInsets.fromLTRB(
             16, 12, 16, 28 + MediaQuery.of(context).viewPadding.bottom),
         children: [
