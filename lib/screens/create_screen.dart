@@ -48,7 +48,6 @@ class _CreateScreenState extends State<CreateScreen> {
   final _controller = TextEditingController();
   final _cardKey = GlobalKey();
   final _scrollController = ScrollController();
-  final _scrollController = ScrollController();
 
   int _bg = 0;
   int _format = 0;
